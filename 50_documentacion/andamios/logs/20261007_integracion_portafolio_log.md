@@ -348,7 +348,7 @@ Paso 6: privacidad (`git diff <base> <rama> | grep -nE '<patrón RUT>' | wc -l`)
 esperado: 0
 obtenido: 0
 
-Calibración del paso 6 (`printf '12.345.678-9\n' | grep …`)
+Calibración del paso 6 (`printf` del RUT ficticio que fija el encargo, piped al mismo `grep`)
 esperado: 1
 obtenido: 1
 
@@ -579,3 +579,27 @@ worktree no anticipó que renv no tendría librería allí (D-02).
 **Estado de cierre:** el hash de `docs(log)`, los commits sin publicar y el
 status final se reportan en la salida de la sesión. Push no autorizado: queda
 al titular.
+
+### FASE R · ciclo de reparación 1 (posterior al commit docs(log) f5429b6)
+
+R-16 · Privacidad del LOG (FASE L, paso 4): `grep -nE <patrón RUT> <LOG>`
+esperado: vacío
+obtenido: 1 coincidencia, línea 351: el RUT ficticio de calibración que el encargo fija, copiado literal en la descripción del comando.
+
+Severidad REPARA (defecto propio, dentro del ALCANCE del LOG, sin tocar un 🔒).
+Causa raíz: transcribí el comando de calibración con su literal. Fix: la línea 351
+describe el literal sin reproducirlo; la medición (esperado 1, obtenido 1) no cambia.
+
+Re-verificación 1 (mismo chequeo): `grep -cE <patrón RUT> <LOG>`
+esperado: 0
+obtenido: 0
+
+Re-verificación 2 (chequeo distinto): `grep -c "12\.345" <LOG>`
+esperado: 0
+obtenido: 0
+
+| id | afirmación | comando de re-derivación | esperado | obtenido | severidad | acción | commit | re-verificación |
+|---|---|---|---|---|---|---|---|---|
+| R-16 | LOG sin patrón RUT | `grep -nE` sobre el LOG | vacío | 1 (literal de calibración) | REPARA | describir sin literal | fix(auditoria) R-16 | grep -cE = 0; grep -c del prefijo = 0 |
+
+Veredicto global se mantiene: APROBADO CON ADVERTENCIAS. El campo 12 del bloque J queda superado por este ciclo (1 reparación, no 0).
